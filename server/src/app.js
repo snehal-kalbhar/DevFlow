@@ -4,6 +4,9 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import authRoutes from "./routes/auth.routes.js";
+import projectRoutes from "./routes/project.routes.js";
+import issueRoutes from "./routes/issue.routes.js";
+import commentRoutes from "./routes/comment.routes.js";
 
 import healthRoutes from "./routes/health.routes.js";
 
@@ -29,6 +32,9 @@ app.use(morgan("dev"));
 // API routes
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/issues", issueRoutes);
+app.use("/api/issues", commentRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

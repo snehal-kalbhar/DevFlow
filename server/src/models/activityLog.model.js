@@ -24,6 +24,7 @@ const activityLogSchema = new mongoose.Schema(
         "priority_changed",
         "assignee_changed",
         "issue_updated",
+        "comment_added",
       ],
     },
 
