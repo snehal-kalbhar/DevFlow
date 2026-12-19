@@ -1,0 +1,54 @@
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+
+import healthRoutes from "./routes/health.routes.js";
+
+const app = express();
+
+// Security middleware
+app.use(helmet());
+
+// Allow requests from our React frontend
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  })
+);
+
+// Parse incoming JSON requests
+app.use(express.json({ limit: "10kb" }));
+
+// Log incoming HTTP requests during development
+app.use(morgan("dev"));
+
+// API routes
+app.use("/api/health", healthRoutes);
+
+// Handle unknown routes
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found",
+  });
+});
+
+// Central error-handling middleware
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  const statusCode = err.statusCode || err.status || 500;
+
+  res.status(statusCode).json({
+    success: false,
+    message:
+      statusCode === 500
+        ? "Internal server error"
+        : err.message,
+  });
+});
+
+export default app;
