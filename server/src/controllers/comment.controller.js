@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import Issue from "../models/issue.model.js";
 import Comment from "../models/comment.model.js";
+import Project from "../models/project.model.js";
 import ProjectMember from "../models/projectMember.model.js";
 import ActivityLog from "../models/activityLog.model.js";
 
@@ -22,11 +23,11 @@ export const createComment = async (req, res, next) => {
     if (
       typeof content !== "string" ||
       content.trim().length === 0 ||
-      content.trim().length > 3000
+      content.trim().length > 2000
     ) {
       return res.status(400).json({
         success: false,
-        message: "Comment must contain 1-3000 characters",
+        message: "Comment must contain 1-2000 characters",
       });
     }
 
@@ -51,19 +52,37 @@ export const createComment = async (req, res, next) => {
       });
     }
 
+    // Prevent comments on archived projects
+    const project = await Project.findById(issue.projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    if (project.status === "archived") {
+      return res.status(403).json({
+        success: false,
+        message: "Cannot add comments to an archived project",
+      });
+    }
+
     const comment = await Comment.create({
       issueId,
       authorId: req.user._id,
       content: content.trim(),
     });
+
     await ActivityLog.create({
-    issueId,
-    actorId: req.user._id,
-    action: "comment_added",
-    field: "comment",
-    oldValue: null,
-    newValue: "Comment added",
-  });
+      issueId,
+      actorId: req.user._id,
+      action: "comment_added",
+      field: "comment",
+      oldValue: null,
+      newValue: "Comment added",
+    });
 
     const populatedComment = await Comment.findById(comment._id)
       .populate("authorId", "name email");
